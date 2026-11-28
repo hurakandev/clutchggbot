@@ -1,0 +1,19 @@
+{
+  "name": "clutch-gg",
+  "version": "2.0.0",
+  "private": true,
+  "description": "CLUTCH.GG platform monorepo",
+  "workspaces": ["apps/api", "apps/web"],
+  "engines": {
+    "node": ">=22.12.0 <23"
+  },
+  "scripts": {
+    "dev:api": "npm run dev --workspace=@clutch/api",
+    "dev:web": "npm run dev --workspace=@clutch/web",
+    "build:api": "npm run prisma:generate --workspace=@clutch/api && npm run build --workspace=@clutch/api",
+    "build:web": "npm run build --workspace=@clutch/web",
+    "prisma:generate": "npm run prisma:generate --workspace=@clutch/api",
+    "typecheck:api": "npm run typecheck --workspace=@clutch/api",
+    "typecheck:web": "npm run typecheck --workspace=@clutch/web"
+  }
+}
