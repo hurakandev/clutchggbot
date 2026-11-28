@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../../src/generated/audit"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum AuditCategory {
+  PLAYERS
+  MATCHES
+  TOURNAMENTS
+  STAFF
+  SECURITY
+  SYSTEM_SETTINGS
+  REGISTRATIONS
+  REWARDS
+}
+
+model AuditEntry {
+  id          String        @id @default(uuid()) @db.Char(36)
+  category    AuditCategory
+  actorId     String?       @map("actor_id") @db.Char(36)
+  actorRole   String?       @map("actor_role") @db.VarChar(48)
+  action      String        @db.VarChar(128)
+  entityType  String?       @map("entity_type") @db.VarChar(96)
+  entityId    String?       @map("entity_id") @db.VarChar(96)
+  reason      String?       @db.Text
+  requestId   String?       @map("request_id") @db.VarChar(64)
+  ipAddress   String?       @map("ip_address") @db.VarChar(45)
+  beforeState Json?         @map("before_state")
+  afterState  Json?         @map("after_state")
+  metadata    Json?
+  createdAt   DateTime      @default(now()) @map("created_at")
+
+  @@index([category, createdAt])
+  @@index([actorId, createdAt])
+  @@index([entityType, entityId])
+  @@map("audit_entries")
+}
+
+model PaymentTransaction {
+  id                       String   @id @default(uuid()) @db.Char(36)
+  userId                   String   @map("user_id") @db.Char(36)
+  telegramPaymentChargeId  String   @unique @map("telegram_payment_charge_id") @db.VarChar(191)
+  providerPaymentChargeId  String?  @map("provider_payment_charge_id") @db.VarChar(191)
+  currency                 String   @db.VarChar(16)
+  totalAmount              Int      @map("total_amount")
+  status                   String   @db.VarChar(32)
+  rawPayload               Json?    @map("raw_payload")
+  createdAt                DateTime @default(now()) @map("created_at")
+
+  @@index([userId, createdAt])
+  @@map("payment_transactions")
+}
